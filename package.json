@@ -1,0 +1,14 @@
+{
+  "name": "signalops-ai",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "backend"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev --workspace=client",
+    "build:client": "npm run build --workspace=client",
+    "dev": "npm run dev --workspace=backend"
+  }
+}
