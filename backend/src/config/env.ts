@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -10,6 +11,20 @@ const envSchema = z.object({
   FRONTEND_ORIGIN: z.string().url().default("http://localhost:5173"),
 
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
+
+  JWT_ACCESS_SECRET: z.string().min(32),
+
+  JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
+
+  REFRESH_TOKEN_SECRET: z.string().min(32),
+
+  REFRESH_TOKEN_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
+
+  COOKIE_SECURE: z.string().default("false").transform((value) => value === "true"),
+
+  COOKIE_SAME_SITE: z
+    .enum(["strict", "lax", "none"])
+    .default("lax"),
 });
 
 const result = envSchema.safeParse(process.env);

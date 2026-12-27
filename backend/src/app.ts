@@ -1,38 +1,22 @@
+
 import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import { getDatabaseStatus } from "./database/connect.js";
+import cookieParser from "cookie-parser";
+
+import authRoutes from "./modules/auth/auth.routes.js";
+import serviceRoutes from "./modules/services/service.routes.js";
+import apiKeyRoutes from "./modules/api-keys/api-key.routes.js";
 
 const app = express();
 
-app.use(helmet());
+app.use(express.json());
+app.use(cookieParser());
+import { ApplicationModel } from "../../models/application.model.js";
 
-app.use(
-  cors({
-    origin: process.env.FRONTEND_ORIGIN ?? "http://localhost:5173",
-    credentials: true,
-  }),
-);
+import { MembershipModel } from "../../models/membership.model.js";
+import { OrganizationModel } from "../../models/organization.model.js";
 
-app.use(express.json({ limit: "1mb" }));
-
-app.get("/api/v1/health", (_req, res) => {
-  const databaseStatus = getDatabaseStatus();
-  const isDatabaseConnected = databaseStatus === "connected";
-
-  res.status(isDatabaseConnected ? 200 : 503).json({
-    success: isDatabaseConnected,
-    message: isDatabaseConnected
-      ? "SignalOps AI backend is healthy"
-      : "Database connection is unavailable",
-    data: {
-      service: "signalops-api",
-      status: isDatabaseConnected ? "operational" : "degraded",
-      database: databaseStatus,
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-    },
-  });
-});
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/services", serviceRoutes);
+app.use("/api/v1/api-keys", apiKeyRoutes);
 
 export default app;
